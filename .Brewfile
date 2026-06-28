@@ -41,6 +41,7 @@ cask "winbox"                    # Administration tool for MikroTik RouterOS
 brew "awscli"                    # Official Amazon AWS command-line interface
 brew "chroma"                    # General purpose syntax highlighter in pure Go
 brew "cmctl"                     # Command-line tool to manage cert-manager
+brew "container"                 # Create and run Linux containers using lightweight virtual machines
 brew "gcc"                       # GNU compiler collection
 brew "git"                       # Distributed revision control system
 brew "helm"                      # Kubernetes package manager
