@@ -1,35 +1,43 @@
 #!/bin/bash
 
-aws_accounts=$(awk 'match($0,/\[profile .*\]/) {print substr($0,RSTART+9,RLENGTH-10)}' ~/.aws/config)
-
-for account in $aws_accounts; do
+process_account() {
+	local account="$1"
+	local account_alias
 	account_alias=$(grep -Eo '[^-]+$' <<< "$account")
 
-	alias_file=~/.kube/aliases-${account}
+	local alias_file=~/.kube/aliases-${account}
 	[ -f "$alias_file" ] && rm "$alias_file"
 
 	echo "Updating kubeconfig with clusters of account $account (alias: ${account_alias})"
-	export AWS_PROFILE="$account"
 
-	regions=$(aws ec2 describe-regions --region eu-central-1 --query 'Regions[].RegionName' --output text)
+	local regions
+	regions=$(AWS_PROFILE="$account" aws ec2 describe-regions --region eu-central-1 --query 'Regions[].RegionName' --output text)
 	for region in $regions; do
 
-		clusters=$(aws eks list-clusters --region "$region" --query 'clusters' --output text 2>/dev/null)
+		local clusters
+		clusters=$(AWS_PROFILE="$account" aws eks list-clusters --region "$region" --query 'clusters' --output text 2>/dev/null)
 		for cluster in $clusters; do
 			# use only last segment of cluster name
+			local shortcluster
 			shortcluster=$(echo "$cluster" | sed 's/.*-//')
-			kubeconfig=~/.kube/config-${account}-${shortcluster}
+			local kubeconfig=~/.kube/config-${account}-${shortcluster}
 			[ -f "$kubeconfig" ] && rm "$kubeconfig"
 
-			aws eks update-kubeconfig --region "$region" --name "$cluster" --kubeconfig "$kubeconfig"
+			AWS_PROFILE="$account" aws eks update-kubeconfig --region "$region" --name "$cluster" --kubeconfig "$kubeconfig"
 
 		    echo "alias kk${account_alias}-${shortcluster}="\""kubectl --kubeconfig='${kubeconfig}'"\""" >> "$alias_file"
 			echo "alias hh${account_alias}-${shortcluster}="\""helm --kubeconfig='${kubeconfig}'"\""" >> "$alias_file"
 		done
 	done
+}
+
+aws_accounts=$(awk 'match($0,/\[profile .*\]/) {print substr($0,RSTART+9,RLENGTH-10)}' ~/.aws/config)
+
+for account in $aws_accounts; do
+	process_account "$account" &
 done
+wait
 
 shell_conf=~/.$(basename "$SHELL")rc
 cmd='for kube_aliases in ~/.kube/aliases-*; do source "${kube_aliases}"; done'
 grep -qF "$cmd" "$shell_conf" || echo "$cmd" >> "$shell_conf"
-
