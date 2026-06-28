@@ -109,6 +109,9 @@ class CMatrix:
         self.num_colors = 8
 
         # Window title animation
+        self.title_random = False
+        self.title = None
+        self.title_set = False
         self.title_buf = []
         self.title_width = 30
         self.title_offset = 0
@@ -170,6 +173,16 @@ class CMatrix:
         parser.add_argument(
             "-k", action="store_true", help="Characters change while scrolling"
         )
+        parser.add_argument(
+            "-t",
+            action="store_true",
+            help="Animate the window title with a randomised matrix effect",
+        )
+        parser.add_argument(
+            "-T",
+            metavar="title",
+            help="Set the window title to a fixed string (overrides -t)",
+        )
 
         args = parser.parse_args()
 
@@ -192,6 +205,8 @@ class CMatrix:
         self.changes = args.k
         self.lock = args.L
         self.pause = False
+        self.title_random = args.t
+        self.title = args.T
 
         if args.B:
             self.bold = 2
@@ -336,7 +351,10 @@ class CMatrix:
         elif self.mcolor >= self.num_colors:
             self.mcolor = self.mcolor % self.num_colors
         self.var_init()
-        self._init_title_buf()
+        if self.title is not None:
+            self._set_static_title()
+        elif self.title_random:
+            self._init_title_buf()
 
         count = 0
 
@@ -478,9 +496,23 @@ class CMatrix:
                         stdscr, msg_x + 1, msg_y - 2, " " * (len(self.msg) + 4)
                     )
 
-            self._update_title()
+            if self.title is None and self.title_random:
+                self._update_title()
             stdscr.refresh()
             curses.napms(self.update * 10)
+
+    def _set_static_title(self):
+        """Set the window title to a fixed string."""
+        self._write_title(self.title)
+
+    def _write_title(self, title):
+        """Write a string to the terminal/tmux window title."""
+        if os.environ.get("TMUX"):
+            sys.stdout.write(f"\033k{title}\033\\")
+        else:
+            sys.stdout.write(f"\033]0;{title}\007")
+        sys.stdout.flush()
+        self.title_set = True
 
     def _init_title_buf(self):
         """Initialize the title buffer with random matrix characters."""
@@ -503,15 +535,12 @@ class CMatrix:
             visible.append(self.title_buf[(self.title_offset + i) % len(self.title_buf)])
         self.title_offset = (self.title_offset + 1) % len(self.title_buf)
         title = "".join(visible)
-        # Set terminal/tmux window title
-        if os.environ.get("TMUX"):
-            sys.stdout.write(f"\033k{title}\033\\")
-        else:
-            sys.stdout.write(f"\033]0;{title}\007")
-        sys.stdout.flush()
+        self._write_title(title)
 
     def _restore_title(self):
         """Restore the terminal window title."""
+        if not self.title_set:
+            return
         if os.environ.get("TMUX"):
             sys.stdout.write("\033k\033\\")
         else:
