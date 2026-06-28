@@ -14,3 +14,5 @@ pathadd /usr/local/opt/gnu-getopt/bin
 pathadd /usr/local/opt/libpq/bin
 pathadd ~/dotfiles/bin
 pathadd ~/.cargo/bin
+pathadd ~/.krew/bin
+pathadd /Applications/Obsidian.app/Contents/MacOS
