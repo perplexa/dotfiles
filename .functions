@@ -147,7 +147,7 @@ serve-http() {
 }
 
 # open or connect to a smb share
-smbshare() {
+smbconnect() {
   local SHARE="$1"
   local SERVER="${2:-$SMB_SERVER}"
   open "/Volumes/$SHARE" 2>/dev/null || (
