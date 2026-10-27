@@ -82,7 +82,7 @@ md2html() {
 now-playing() {
   # osascript -e 'tell app "Spotify" to if (player state is playing) then "np: " & (get artist of current track) & " - " & (get name of current track) & " - " & (get id of current track)' | sed 's!spotify:track:\([0-z]*\)!https://open.spotify.com/track/\1!' | tee /dev/tty | pbcopy
   local media="$(media-control get -h | jq -r '"\(.artist) - \(.title)"')"
-  local url="$(ddgr --unsafe --json --np -Cxn 1 "$media" | jq -r '.[].url')"
+  local url="$(ddgr --unsafe --json --np -Cxn 1 "$media site:youtube.com" | jq -r '.[].url')"
   echo "np: $media - $url" | tee /dev/tty | pbcopy
 }
 
