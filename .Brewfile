@@ -67,7 +67,6 @@ brew "ddgr"                      # DuckDuckGo from the terminal
 brew "ctags"                     # Reimplementation of ctags(1)
 brew "tmux"                      # Terminal multiplexer
 brew "vim"                       # Vi 'workalike' with many additional features
-cask "alacritty"                 # GPU-accelerated terminal emulator
 cask "firefox@nightly"           # Web browser
 cask "obsidian"                  # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "ollama-app"                # Run local LLMs
