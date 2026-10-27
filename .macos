@@ -14,9 +14,14 @@ defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
 defaults write com.apple.finder AppleShowAllFiles YES
 
 # change hostname
-HOSTNAME=mbp
-sudo scutil --set HostName "$HOSTNAME"
-sudo scutil --set LocalHostName "$HOSTNAME"
-sudo scutil --set ComputerName "$HOSTNAME"
-dscacheutil -flushcache
-
+HOSTNAME=$(ioreg -l | awk '/IOPlatformSerialNumber/ {gsub(/"/, "", $4); print $4}')
+FLUSH=0
+for config in HostName LocalHostName ComputerName; do
+  if [[ "$(scutil --get $config)" != "$HOSTNAME" ]]; then
+    scutil --set $config "$HOSTNAME"
+    FLUSH=1
+  fi
+done
+if [[ $FLUSH != 0 ]]; then
+  dscacheutil -flushcache
+fi
