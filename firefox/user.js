@@ -3,6 +3,10 @@
  * inspired by arkenfox/user.js
  */
 
+/* Use compact UI density.
+ * ***/
+user_pref("browser.uidensity", "1");
+
 /* Disable about:config warning
  * FF73-86: chrome://global/content/config.xhtml ***/
 user_pref("browser.aboutConfig.showWarning", false); // HTML version [FF71+]
