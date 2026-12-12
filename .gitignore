@@ -8,6 +8,9 @@
 # backups
 *~
 
+# claude
+**/.claude/settings.local.json
+
 # .config: ignore everything unless whitelisted here
 .config/*
 !.config/alacritty/
