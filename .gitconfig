@@ -105,4 +105,4 @@
     signingkey = 64E0E9FB26E4DDD6!
 
 [url "https://"]
-	insteadOf = git://
+    insteadOf = git://

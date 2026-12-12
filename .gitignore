@@ -7,3 +7,8 @@
 
 # backups
 *~
+
+# .config: ignore everything unless whitelisted here
+.config/*
+!.config/alacritty/
+!.config/starship.toml

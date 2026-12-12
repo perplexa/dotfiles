@@ -65,6 +65,7 @@ cask "keepassxc"                 # Password manager app
 brew "arthur-ficial/tap/apfel"   # On-device Apple FoundationModels CLI and OpenAI-compatible server
 brew "ddgr"                      # DuckDuckGo from the terminal
 brew "ctags"                     # Reimplementation of ctags(1)
+brew "starship"                  # Cross-shell prompt for astronauts
 brew "tmux"                      # Terminal multiplexer
 brew "vim"                       # Vi 'workalike' with many additional features
 cask "firefox@nightly"           # Web browser

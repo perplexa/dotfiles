@@ -10,7 +10,8 @@ hyperlinks      = true
 post_processing = true
 regex           = "(mailto:|gemini:|gopher:|https:|http:|news:|file:|git:|ssh:|ftp:)[^\u0000-\u001F\u007F-<>\"\\s{-}\\^⟨⟩`]+"
 binding         = { key = "U", mods = "Control|Shift" }
-command         = { program = "/Applications/Firefox Nightly.app/Contents/MacOS/firefox", args = ["-private-window"] }
+command         = { program = "/Applications/Firefox Nightly.app/Contents/MacOS/firefox" }
+#command         = { program = "/Applications/Firefox Nightly.app/Contents/MacOS/firefox", args = ["-private-window"] }
 mouse           = { enabled = true, mods = "None" }
 
 [window]
@@ -45,9 +46,9 @@ bindings = [
 
 [font]
 size   = 13
-bold   = { family = "DejaVu Sans Mono" }
-italic = { family = "DejaVu Sans Mono" }
-normal = { family = "DejaVu Sans Mono" }
+bold   = { family = "FiraCode Nerd Font Mono" }
+italic = { family = "FiraCode Nerd Font Mono" }
+normal = { family = "FiraCode Nerd Font Mono" }
 
 # gruvbox dark
 [colors.primary]
