@@ -4,7 +4,7 @@
 
 The following requirements must be met for these dotfiles.
 
-* [oh-my-zsh][1]
+* [starship][1] prompt
 * [gruvbox colors][2] for your terminal emulator
 
 ## Installation
@@ -20,5 +20,5 @@ Run `./bin/ln-dotfiles` inside the dotfiles root folder to symlink each to `$HOM
 ![Screenshot](https://i.imgur.com/Y4ggG2v.png)
 
 
-[1]: https://github.com/robbyrussell/oh-my-zsh
+[1]: https://starship.rs
 [2]: https://github.com/morhetz/gruvbox-contrib

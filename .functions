@@ -16,6 +16,15 @@
   fi
 }
 
+# switch aws profile, or clear it when called without arguments
+asp() {
+  if [[ -z "$1" ]]; then unset AWS_PROFILE AWS_DEFAULT_PROFILE; return; fi
+  export AWS_PROFILE="$1" AWS_DEFAULT_PROFILE="$1"
+}
+
+# completion for asp; registered with compdef in .zshrc, after compinit
+_asp() { compadd -- ${(f)"$(sed -n 's/^\[profile \(.*\)\]$/\1/p' ~/.aws/config 2>/dev/null)"} }
+
 # use ffmpeg to extract an audio track from a container
 audiotrack() {
   if [ -e "$1" ]; then
@@ -108,6 +117,12 @@ ppxul() {
   scp -rP $HOME_SERVER_PORT $1 $HOME_SERVER_HOST:/home/$(whoami)/
 }
 
+# remove python bytecode and caches
+pyclean() {
+  find "${@:-.}" -type f -name '*.py[co]' -delete
+  find "${@:-.}" -type d \( -name __pycache__ -o -name .mypy_cache -o -name .pytest_cache \) -depth -exec rm -r {} +
+}
+
 # rebuild osx icon cache
 rebuild-icons() {
   sudo find /private/var/folders/ -name com.apple.dock.iconcache -print0 | xargs -0 rm -rf
@@ -177,19 +192,4 @@ shrink() {
 # creates or reattaches to a named tmux session based on the application name
 tmuxify() {
   tmux attach-session -t $1 2>/dev/null || tmux new-session -s $1 -- "$@"
-}
-
-# webm converter (vp8, no sound)
-wobble() {
-  if [ -e "$1" ]; then
-    # target size in bytes
-    local targetsize=8388608
-    local duration="$(ffprobe -loglevel quiet -show_entries format=duration -of compact -i "$1" | cut -d= -f2)"
-    local filename="$(basename "$1" | sed 's/[^\.]\+$/webm/')"
-    # convert size from KB to Kbit, use 5% overhead buffer
-    local bitrate="$(printf "scale=10; $targetsize * 8 * 0.95 / $duration\n" | bc --mathlib)"
-    ffmpeg -i "$1" -c:v libvpx -b:v "$bitrate" -crf 33 -threads 8 -speed 4 -auto-alt-ref 1 -lag-in-frames 25 -an -f webm "$filename"
-  else
-    echo "Invalid file parameter. Usage: $0 media-file"
-  fi
 }
