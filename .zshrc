@@ -81,7 +81,11 @@ if [ -x "$(command -v gdircolors)" ]; then alias dircolors='gdircolors'; fi
 eval `dircolors --sh ~/.gruvbox.dircolors`
 
 # enable ls colors for zsh completion
-if [ -x "$(command -v gls)" ]; then alias ls='gls --color=auto'; fi
+if [ -x "$(command -v gls)" ]; then
+  alias ls='gls --color=auto'
+elif ls --color=auto -d . &>/dev/null; then
+  alias ls='ls --color=auto'
+fi
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
 # osx md5sum fallback
