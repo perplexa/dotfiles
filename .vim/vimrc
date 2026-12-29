@@ -83,6 +83,13 @@ set undofile
 set dir=~/.vim/swap
 set swapfile
 
+" create the undo and swap directories if they do not exist
+for s:dir in [expand('~/.vim/undodir'), expand('~/.vim/swap')]
+  if !isdirectory(s:dir)
+    call mkdir(s:dir, 'p', 0700)
+  endif
+endfor
+
 " move viminfo to ~/.vim/viminfo
 set viminfo='100,n~/.vim/viminfo
 
@@ -118,9 +125,9 @@ endfunction
 
 function! LightlineFugitive()
   try
-    if expand('%:t') !~? 'Tagbar\|NERD' && &ft !~? 'head' && exists('*fugitive#head')
+    if expand('%:t') !~? 'Tagbar\|NERD' && &ft !~? 'head' && exists('*FugitiveHead')
       let mark = "⇅ "
-      let branch = fugitive#head()
+      let branch = FugitiveHead()
       return branch !=# '' ? mark.branch : ''
     endif
   catch
