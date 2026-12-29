@@ -4,6 +4,9 @@ version=4.6.3
 
 tz=Europe/Berlin
 
+# the directory this script lives in
+bin=$(cd "$(dirname "$0")" && pwd)
+
 # hardcode default container PATH: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 tmux attach-session -t weechat 2>/dev/null || \
 	tmux new-session -s weechat -- podman run -it \
@@ -12,6 +15,6 @@ tmux attach-session -t weechat 2>/dev/null || \
 		-v ~/genesis/weechat/data:/home/user/.local/share/weechat \
 		-v ~/genesis/weechat/cache:/home/user/.cache/weechat \
 		-v ~/genesis/ascii:/home/user/ascii \
-		-v ~/dotfiles/bin:/home/user/bin \
+		-v "$bin":/home/user/bin \
 		--env TZ=$tz \
 		docker.io/weechat/weechat:${version}
