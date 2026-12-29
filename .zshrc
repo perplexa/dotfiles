@@ -89,11 +89,7 @@ fi
 zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
 # osx md5sum fallback
-if [ ! -x `whence -p md5sum` ]; then alias md5sum='md5 -r'; fi
-
-# create vim swap and undodir if they do not exist
-[ ! -d ~/.vim/swap ] && mkdir ~/.vim/swap
-[ ! -d ~/.vim/undodir ] && mkdir ~/.vim/undodir
+if (( ! $+commands[md5sum] )); then alias md5sum='md5 -r'; fi
 
 # disable python virtualenv prompt
 # export VIRTUAL_ENV_DISABLE_PROMPT=1

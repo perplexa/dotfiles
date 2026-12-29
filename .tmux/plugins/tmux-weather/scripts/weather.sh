@@ -12,7 +12,10 @@ get_weather() {
     units="m"
   fi
 
-  curl -s "https://wttr.in/$location?$units&format=$format" | sed "s/[[:space:]]km/km/g"
+  local response
+  response=$(curl -sf --max-time 5 "https://wttr.in/$location?$units&format=$format") || return 1
+  [ -n "$response" ] || return 1
+  echo "$response" | sed "s/[[:space:]]km/km/g"
 }
 
 main() {
@@ -22,10 +25,13 @@ main() {
   local delta=$((current_time - previous_update))
 
   if [ -z "$previous_update" ] || [ $delta -ge $update_interval ]; then
-    local value=$(get_weather)
-    if [ "$?" -eq 0 ]; then
+    local value
+    if value=$(get_weather); then
       $(set_tmux_option "@weather-previous-update-time" "$current_time")
       $(set_tmux_option "@weather-previous-value" "$value")
+    else
+      # keep the previous value and retry in a minute
+      $(set_tmux_option "@weather-previous-update-time" "$((current_time - update_interval + 60))")
     fi
   fi
 

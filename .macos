@@ -10,7 +10,7 @@ defaults write NSGlobalDomain AppleKeyboardUIMode -int 3
 # enable keyrepeat
 defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
 
-# show extensions
+# show hidden files in finder
 defaults write com.apple.finder AppleShowAllFiles YES
 
 # change hostname
@@ -18,10 +18,10 @@ HOSTNAME=$(ioreg -l | awk '/IOPlatformSerialNumber/ {gsub(/"/, "", $4); print $4
 FLUSH=0
 for config in HostName LocalHostName ComputerName; do
   if [[ "$(scutil --get $config)" != "$HOSTNAME" ]]; then
-    scutil --set $config "$HOSTNAME"
+    sudo scutil --set $config "$HOSTNAME"
     FLUSH=1
   fi
 done
 if [[ $FLUSH != 0 ]]; then
-  dscacheutil -flushcache
+  sudo dscacheutil -flushcache
 fi

@@ -1,14 +1,119 @@
 #!/usr/bin/env zsh
+#
+# ln-dotfiles — symlink the dotfiles of this repository into $HOME
+#
+# usage: ln-dotfiles [-n|--dry-run] [-h|--help]
+#
+# - only the files listed in $links below are linked
+# - links that already point to the right place are left alone
+# - anything else in the way is moved to ~/.dotfiles-backup/<timestamp>/, never deleted
+# - links in $HOME that point to files removed from the repository are removed
+# - ~/.exports (machine-local, not part of the repository) is created empty if missing
+#
 
-DIR=$(pwd)
+emulate zsh
 
-ignored_file() {
-  for f in "^\.$" "^\.\.$" "^\.git(modules)?$" "\.swp$"; do
-    [[ "$1" =~ $f ]] && return 0
-  done
-  return 1
+# the repository root, independent of the current working directory
+typeset -r DOTFILES=${0:A:h:h}
+typeset -r BACKUP=$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)
+
+# paths relative to both the repository root and $HOME
+typeset -ra links=(
+  .aliases
+  .Brewfile
+  .config/alacritty
+  .config/git/ignore
+  .config/starship.toml
+  .ctags
+  .functions
+  .gitconfig
+  .gruvbox.dircolors
+  .macos
+  .tmux
+  .tmux.conf
+  .vim
+  .zprofile
+  .zsh-custom
+  .zshenv
+  .zshrc
+)
+
+typeset -r SELF=${0:t}
+usage() {
+  print "usage: $SELF [-n|--dry-run] [-h|--help]"
 }
 
-for i in .*; do
-    ignored_file "$i" || (([ ! -e "${HOME}/$i" ] || (printf "\r%-$(expr $(tput cols) - 1)s" "Overwrite ${HOME}/$i? Y/N" && ([[ "$*" = *"-yes"* ]] || [ "$(read -eq)" = "y" ]) && rm -r "${HOME}/$i")) && ln -s "${DIR}/$i" "${HOME}/$i" && echo "\r${DIR}/$i -> ${HOME}/$i")
+integer dry_run=0 failed=0
+for arg in "$@"; do
+  case $arg in
+    -n|--dry-run) dry_run=1 ;;
+    -h|--help)    usage; exit 0 ;;
+    *)            usage >&2; exit 2 ;;
+  esac
 done
+
+# run a command, or only print it with --dry-run
+run() {
+  if (( dry_run )); then
+    print -r -- "would run: ${(q-)@}"
+  else
+    "$@"
+  fi
+}
+
+link() {
+  local src=$DOTFILES/$1 dst=$HOME/$1
+  local parent=${dst:h}
+
+  if [[ ! -e $src ]]; then
+    print -u2 -r -- "error: $1 does not exist in $DOTFILES"
+    return 1
+  fi
+
+  # never write through a symlink that leads back into the repository
+  if [[ ${parent:A} == $DOTFILES || ${parent:A} == $DOTFILES/* ]]; then
+    print -u2 -r -- "error: $parent resolves into the repository; make it a real directory first"
+    return 1
+  fi
+
+  if [[ -L $dst && $(readlink "$dst") == $src ]]; then
+    print -r -- "ok:     $dst"
+    return 0
+  fi
+
+  if [[ -e $dst || -L $dst ]]; then
+    print -r -- "backup: $dst -> $BACKUP/$1"
+    run mkdir -p "${BACKUP}/${1:h}" || return 1
+    run mv "$dst" "$BACKUP/$1" || return 1
+  fi
+
+  print -r -- "link:   $dst -> $src"
+  run mkdir -p "$parent" || return 1
+  run ln -s "$src" "$dst" || return 1
+}
+
+# remove links in $HOME that point to files which no longer exist in the repository
+prune() {
+  local l target
+  for l in $HOME/.*(N@); do
+    target=$(readlink "$l")
+    if [[ $target == $DOTFILES/* && ! -e $target ]]; then
+      print -r -- "prune:  $l -> $target"
+      run rm "$l" || return 1
+    fi
+  done
+}
+
+for entry in $links; do
+  link "$entry" || failed=1
+done
+
+prune || failed=1
+
+if [[ ! -e $HOME/.exports ]]; then
+  print -r -- "create: $HOME/.exports"
+  run touch "$HOME/.exports" || failed=1
+  run chmod 600 "$HOME/.exports" || failed=1
+fi
+
+exit $failed

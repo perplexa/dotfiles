@@ -11,9 +11,10 @@ The following requirements must be met for these dotfiles.
 
 Clone this repository: `git clone https://github.com/perplexa/dotfiles.git` and `cd dotfiles`.
 
-Run `git submodule update --init --recursive --progress --remote` inside the repository.
+Run `git submodule update --init --recursive --progress` inside the repository to fetch the plugins at their pinned commits.
 
-Run `./bin/ln-dotfiles` inside the dotfiles root folder to symlink each to `$HOME`.
+Run `./bin/ln-dotfiles` to symlink the dotfiles to `$HOME` (`--dry-run` shows what it would do).
+Existing files are moved to `~/.dotfiles-backup/`, and an empty `~/.exports` is created for machine-local environment variables if it does not exist.
 
 ## Screenshot
 

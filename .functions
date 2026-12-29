@@ -6,6 +6,7 @@
     sleep 0.05
     echo -ne "\033]0;"$1-totp"\007"
     osascript -e 'tell application "System Events" to keystroke "a" using {command down, shift down}'
+    local secret token
     read -s secret
     token=$(oathtool --totp -b "$secret")
     echo "Copying token to clipboard: $token"
@@ -37,17 +38,14 @@ audiotrack() {
   fi
 }
 
-# calculate a blob hash in git object-hash fashion
-blob-hash() { printf "blob ${#1}\0${1}" | shasum | awk '{print $1}' }
-
 # calculator
 calc() {
     local result=""
-    result="$(printf "scale=10;$*\n" | bc --mathlib | tr -d '\\\n')"
+    result="$(printf '%s\n' "scale=10;$*" | bc --mathlib | tr -d '\\\n')"
     if [[ "$result" == *.* ]]; then
-        printf "$result" | sed -e 's/^\./0./;s/^-\./-0./;s/0*$//;s/\.$//'
+        printf '%s' "$result" | sed -e 's/^\./0./;s/^-\./-0./;s/0*$//;s/\.$//'
     else
-        printf "$result"
+        printf '%s' "$result"
     fi;
     printf "\n"
 }
@@ -95,18 +93,14 @@ now-playing() {
   echo "np: $media - $url" | tee /dev/tty | pbcopy
 }
 
-# add more dirs to $PATH
+# add a dir to the front of $PATH unless it is already in there
 pathadd() {
   [ -d "$1" ] && [[ ":$PATH:" != *":$1:"* ]] && PATH="$1${PATH:+":$PATH"}"
 }
 
-# ptpb.pw paste
-pb() {
-  curl -sF "c=@${1:--}" -F p=1 -F sunset=3600 -w '%{redirect_url}' 'https://ptpb.pw/?r=1' -o /dev/stderr | pbcopy
-}
-
-pbd() {
-  curl -X DELETE "https://ptpb.pw/$1"
+# move (or add) a dir to the very front of $PATH
+pathfront() {
+  [ -d "$1" ] && path=("$1" ${path:#$1})
 }
 
 ppxdl() {
@@ -130,11 +124,6 @@ rebuild-icons() {
   sudo rm -rf /Library/Caches/com.apple.iconservices.store
   killall Finder
   killall Dock
-}
-
-# creates or reattaches to a named screen session based on the application name
-screenify() {
-  screen -dmSADRU $1 $@;
 }
 
 # ssh to https://www.thc.org/segfault/ in a subshell and automate the login sequence
@@ -187,9 +176,4 @@ end tell')" = "true" ] && \
 # shrink a file or directory
 shrink() {
   [ -n "$*" ] && tar --zstd -cvf "$1.tar.zst" "$@"
-}
-
-# creates or reattaches to a named tmux session based on the application name
-tmuxify() {
-  tmux attach-session -t $1 2>/dev/null || tmux new-session -s $1 -- "$@"
 }
