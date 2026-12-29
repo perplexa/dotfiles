@@ -30,14 +30,13 @@ fi
 # network
 alias ips="ifconfig -a | grep -o 'inet6\? \(addr:\)\?\s\?\([a-fA-F0-9:\.]\+\)' | awk '{sub(/inet6? (addr:)? ?/, \"\"); print}'"
 alias myip="dig +short myip.opendns.com @resolver1.opendns.com"
-alias speedtest='wget --output-document=/dev/null wget https://proof.ovh.net/files/10Gb.dat'
+alias speedtest='wget --output-document=/dev/null https://proof.ovh.net/files/10Gb.dat'
 alias nmap-scan-macs='sudo nmap -sU -p 161 -T4 -d -v -n -Pn --script snmp-interfaces'
 
 # dev aliases
 alias fixterm="printf '\e[?1000l\e[?1002l\e[?1003l\e[?1006l\e[?1015l'; stty sane"
 alias gcloud-token='tok=`gcloud auth print-access-token`; if command -v pbcopy >/dev/null; then echo "$tok" | tee /dev/tty | pbcopy; else echo $tok; fi'
 alias aws-sso='aws sso login --sso-session $(awk '\''match($0,/\[sso-session .*\]/) {print substr($0,RSTART+13,RLENGTH-14)}'\'' ~/.aws/config)'
-alias docker-clean='sudo docker images -q -a | xargs --no-run-if-empty sudo docker rmi'
 alias gensslcert='openssl req -newkey rsa:4096 -new -nodes -x509 -days 3650 -keyout key.pem -out cert.pem'
 alias pp-nlbr='pbpaste | sed -e $'\''s/\{lnbr\}/\\\n/g'\'' -e '\''s/\(^\|\n\) \+/\1    /g'\'''
 alias rand-pwd='LC_ALL=C tr -cd a-zA-Z0-9 < /dev/urandom | fold -w 32 | head -n 1'
@@ -46,16 +45,12 @@ alias rand-pwd='LC_ALL=C tr -cd a-zA-Z0-9 < /dev/urandom | fold -w 32 | head -n 
 alias fixspotlight='sudo mdutil -i off / && sudo mdutil -i on /'
 alias fixfinder='defaults write com.apple.Finder AppleShowAllFiles YES'
 alias fixlauncher='/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -kill -r -seed'
-alias battery='ioreg -k LegacyBatteryInfo | grep LegacyBatteryInfo | sed '\''s/.*{\(.*\)}/\1/;s/,/=/g'\'' | awk -F= '\''{print 100*$8/$6}'\'' | xargs printf '\''%.2f'\'''
 alias trash='rm -rv {~/.Trash,/Volumes/*/.Trashes}(N)'
 alias sysupdate='brew update && brew upgrade && brew cleanup'
 alias xprotect-events='sudo sqlite3 -header -csv /var/protected/xprotect/XPdb "select * from events;"'
 
 # kill all chrome tabs
 alias chromekill="ps ux | grep '[C]hrome Helper --type=renderer' | grep -v extension-process | tr -s ' ' | cut -d ' ' -f2 | xargs kill"
-
-# lock screen
-alias afk="/System/Library/CoreServices/Menu\ Extras/User.menu/Contents/Resources/CGSession -suspend"
 
 # volume
 alias stfu="osascript -e 'set volume output muted true'"
