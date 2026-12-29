@@ -1,0 +1,10 @@
+# global git ignore file (git reads ~/.config/git/ignore by default)
+
+# osx
+.DS_Store
+
+# backups
+*~
+
+# claude
+**/.claude/settings.local.json

@@ -1,3 +1,5 @@
+# rules for this repository only; the global ignore file is .config/git/ignore
+
 # vim
 .vim/swap
 .vim/undodir
@@ -7,11 +9,3 @@
 
 # backups
 *~
-
-# claude
-**/.claude/settings.local.json
-
-# .config: ignore everything unless whitelisted here
-.config/*
-!.config/alacritty/
-!.config/starship.toml

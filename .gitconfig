@@ -1,13 +1,30 @@
 [push]
-    default = matching
+    # push only the current branch, to the branch of the same name
+    default = simple
     followTags = true
+
+    # set the upstream on the first push of a new branch
+    autoSetupRemote = true
+
+[pull]
+    # refuse to pull when the branches have diverged (use `git up` instead)
+    ff = only
+
+[fetch]
+    # remove remote-tracking branches that were deleted on the remote
+    prune = true
+
+[rerere]
+    # remember how conflicts were resolved and replay the resolution
+    enabled = true
+
+[init]
+    defaultBranch = main
 
 [help]
     autocorrect = 0
 
 [core]
-    excludesfile = ~/.gitignore
-
     # safer `git rebase` on osx
     # http://www.git-tower.com/blog/make-git-rebase-safe-on-osx/
     trustctime = false
@@ -17,7 +34,8 @@
     precomposeunicode = true
 
 [merge]
-    conflictStyle = diff3
+    # like diff3, but without the lines both sides have in common
+    conflictStyle = zdiff3
 
 [alias]
     # short graph log alias
@@ -29,8 +47,8 @@
     # status
     s = "status"
 
-    # push all local heads to origin
-    ph = "push --force --tags origin 'refs/heads/*'"
+    # push all local heads to origin; refuses to overwrite remote work that was not fetched
+    ph = "push --force-with-lease --tags origin 'refs/heads/*'"
 
     # delete last commit (many with e.g. HEAD~2 for 2 commits)
     dc = "reset --hard HEAD^"
@@ -42,31 +60,31 @@
     dm = "!git branch --merged | grep -v '\\*' | xargs -n 1 git branch -d"
 
     # delete remote ref
-    dr = "!d() { git push origin --delete $1; }; d"
+    dr = "!d() { git push origin --delete \"$1\"; }; d"
 
     # find commits by source code
-    fc = "!f() { git log --pretty=format:'%C(yellow)%h  %Cblue%ad  %Creset%s%Cgreen  [%cn] %Cred%d' --decorate --date=short -S$1; }; f"
+    fc = "!f() { git log --pretty=format:'%C(yellow)%h  %Cblue%ad  %Creset%s%Cgreen  [%cn] %Cred%d' --decorate --date=short -S\"$1\"; }; f"
 
     # find commits by commit message
-    fm = "!f() { git log --pretty=format:'%C(yellow)%h  %Cblue%ad  %Creset%s%Cgreen  [%cn] %Cred%d' --decorate --date=short --grep=$1; }; f"
+    fm = "!f() { git log --pretty=format:'%C(yellow)%h  %Cblue%ad  %Creset%s%Cgreen  [%cn] %Cred%d' --decorate --date=short --grep=\"$1\"; }; f"
 
     # interactive rebase with the given number of latest commits
-    reb = "!r() { git rebase -i HEAD~$1; }; r"
+    reb = "!r() { git rebase -i \"HEAD~$1\"; }; r"
 
     # remove the old tag with this name and tag the latest commit with it.
-    retag = "!r() { git tag -d $1 && git push origin :refs/tags/$1 && git tag $1; }; r"
+    retag = "!r() { git tag -d \"$1\" && git push origin \":refs/tags/$1\" && git tag \"$1\"; }; r"
 
-    # set head to current branch and push
-    p = "!f() { git push origin $(git rev-parse --abbrev-ref HEAD); }; f"
+    # push the current branch to origin
+    p = "push origin HEAD"
 
     # switch to branch; create if necessary
-    go = "!f() { (git checkout -b \"$1\" 2> /dev/null || git checkout \"$1\"); git branch --set-upstream-to=\"origin/$1\" \"$1\"; }; f"
+    go = "!f() { git switch \"$1\" 2> /dev/null || git switch -c \"$1\"; }; f"
 
     # fetch remote changes and fast-forward merge, otherwise rebase
     up = "!git fetch && (git merge --ff-only || git rebase --rebase-merges)"
 
     # squash the specified number of commits into a single new commit
-    sq = "!git reset --soft HEAD~$1 && git commit --edit -m\"$(git log --format=%B --reverse HEAD..HEAD@{1})\""
+    sq = "!f() { case \"$1\" in ''|*[!0-9]*) echo 'usage: git sq <number of commits>' >&2; return 1;; esac; git reset --soft \"HEAD~$1\" && git commit --edit -m\"$(git log --format=%B --reverse HEAD..HEAD@{1})\"; }; f"
 
     # git change-commits GIT_AUTHOR_NAME "old name" "new name"
     # change commit history, see https://stackoverflow.com/questions/2919878/git-rewrite-previous-commit-usernames-and-emails
